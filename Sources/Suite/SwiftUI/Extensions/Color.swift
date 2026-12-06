@@ -25,12 +25,21 @@ public extension Color {
 	}
 	
 	
-    init(red: Int, green: Int, blue: Int, alpha: Double = 1.0) {
-		self.init(red: Double(red.capped(0...255)) / 255.0, green: Double(green.capped(0...255)) / 255.0, blue: Double(blue.capped(0...255)) / 255.0, opacity: alpha)
-    }
+	/// Creates a color from 0–255 integer channels (values outside that range are clamped).
+	init(r: Int, g: Int, b: Int, a: Double = 1.0) {
+		self.init(red: Double(r.capped(0...255)) / 255.0, green: Double(g.capped(0...255)) / 255.0, blue: Double(b.capped(0...255)) / 255.0, opacity: a)
+	}
+
+	// Unavailable rather than deprecated: a deprecated (even disfavored) overload still wins
+	// overload resolution for all-integer-literal calls such as `(red: 0x26 / 255, …)`,
+	// silently turning the caller's Double division into an integer one.
+	@available(*, unavailable, renamed: "init(r:g:b:a:)", message: "These labels collide with SwiftUI's floating-point init(red:green:blue:); use the 0–255 init(r:g:b:a:) instead.")
+	init(red: Int, green: Int, blue: Int, alpha: Double = 1.0) {
+		self.init(r: red, g: green, b: blue, a: alpha)
+	}
 
     init(hex: Int, alpha: Double = 1.0) {
-        self.init(red: (hex >> 16) & 0xFF, green: (hex >> 8) & 0xFF, blue: hex & 0xFF, alpha: alpha)
+        self.init(r: (hex >> 16) & 0xFF, g: (hex >> 8) & 0xFF, b: hex & 0xFF, a: alpha)
     }
 
 	/// Creates a color that adapts between light and dark appearances.
@@ -59,12 +68,12 @@ public extension Color {
 	}
 
 	static var random: Color {
-		Color(red: Int.random(in: 0...255), green: Int.random(in: 0...255), blue: Int.random(in: 0...255))
+		Color(r: Int.random(in: 0...255), g: Int.random(in: 0...255), b: Int.random(in: 0...255))
 	}
 
 	#if os(iOS) || os(macOS) || os(visionOS)
 		static func random(using rng: inout SeededRandomNumberGenerator) -> Color {
-			Color(red: Int.random(in: 0...255, using: &rng), green: Int.random(in: 0...255, using: &rng), blue: Int.random(in: 0...255, using: &rng))
+			Color(r: Int.random(in: 0...255, using: &rng), g: Int.random(in: 0...255, using: &rng), b: Int.random(in: 0...255, using: &rng))
 		}
 	#endif
 	
@@ -86,7 +95,7 @@ public extension Color {
 			let g = Float(components[1])
 			let b = Float(components[2])
 
-			return Color(red: Int(r * 255), green: Int(g * 255), blue: Int(b * 255), alpha: 1)
+			return Color(r: Int(r * 255), g: Int(g * 255), b: Int(b * 255), a: 1)
 		}
 	#endif
 	
@@ -101,7 +110,7 @@ public extension Color {
 			let g = Float(components[1])
 			let b = Float(components[2])
 
-			return Color(red: Int(r * 255), green: Int(g * 255), blue: Int(b * 255), alpha: 1)
+			return Color(r: Int(r * 255), g: Int(g * 255), b: Int(b * 255), a: 1)
 		}
 	#endif
 
